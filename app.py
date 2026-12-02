@@ -12,6 +12,10 @@ import time
 import uuid
 from pathlib import Path
 
+# Opt into the 2026.10 Image Builder (Debian 13 "trixie" base + updated trust stores)
+# before importing modal, unless overridden externally via env or .modal.toml.
+os.environ.setdefault("MODAL_IMAGE_BUILDER_VERSION", "2026.10")
+
 import modal
 
 
@@ -22,13 +26,13 @@ import modal
 app = modal.App("gpu-music-visualizer")
 
 image = (
-    modal.Image.from_registry("ubuntu:24.04", add_python="3.11")
+    modal.Image.debian_slim(python_version="3.12")
     .apt_install("ffmpeg", "fonts-dejavu-core", "ca-certificates")
-    .pip_install(
+    .uv_pip_install(
         "torch==2.7.1",
         index_url="https://download.pytorch.org/whl/cu126",
     )
-    .pip_install(
+    .uv_pip_install(
         "numpy==2.2.6",
         "scipy==1.15.3",
         "Pillow>=11.3,<13",
